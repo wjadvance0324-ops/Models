@@ -116,49 +116,66 @@
 
 ![GTEx 共表达图样例](docs/assets/gtex_sample.png)
 
-### 4. TCGA / DiSignAtlas —— 疾病与临床标注
+### 4. TCGA —— 癌症分类 + 生存数据 + 表达
 
-**TCGA**（The Cancer Genome Atlas，https://www.cancer.gov/ccg/research/genome-sequencing/tcga ）：癌症基因组图谱，提供癌症类型与临床生存数据。
-**DiSignAtlas**（http://www.inbirg.com/disignatlas/ ）：疾病签名图谱。
+**TCGA**（The Cancer Genome Atlas，https://www.cancer.gov/ccg/research/genome-sequencing/tcga ）：癌症基因组图谱。TCGA 同时提供了**三类**我们用到的重要数据：
+
+| 数据类型 | 数据字典序号 | 字段 | 详细例子 | 说明 |
+| :--- | :--- | :--- | :--- | :--- |
+| 癌症分类标注 | 13 | disease name | `BRCA` / `LUAD` / `ACC` / `COAD` / `KIRC` | 33 类癌种的疾病标签 |
+| 生存数据 | 14 | Time | `1355.0`（天） | 生存/随访时间，须标单位 |
+| 生存数据 | 15 | State | `0`（存活）/ `1`（死亡） | 生存状态标签 |
+| 样本 | 3 | sample | `TCGA-OR-A5J1-01` | TCGA barcode（样本编号） |
+| **表达（mRNA）** | 4/5 | count / tpm | `12` / `4144.2` | TCGA mRNA 表达数据（我们用到了，见下方说明） |
+
+> **TCGA mRNA 表达**：TCGA 提供每个肿瘤样本的 mRNA 表达谱（RNA-seq count / TPM），我们也用到了——它与 ARCHS4 同源的"表达矩阵"元素（总表 4/5）在此合并，但在 TCGA 语境下这类表达来自 **TCGA RNA-seq**。
+
+**TCGA 数据的获取方式**（三种均可）：
+
+1. **官网下载**：GDC Data Portal（https://portal.gdc.cancer.gov/）直接下载表达量、临床等文件；
+2. **R 语言下载**：如 `TCGAbiolinks`、`curatedTCGAData`、`TCGA-assembler` 等 R 包一键拉取；
+3. **别人整理好的**：公开的 TCGA 整理版（如 `UCSC Xena`、`cBioPortal`、前处理的表达矩阵/生存表）。
+
+![TCGA 标签样例](docs/assets/tcga_disignatlas_sample.png)
+
+### 5. DiSignAtlas —— 疾病签名图谱
+
+**DiSignAtlas**（http://www.inbirg.com/disignatlas/ ）：基于 bulk 与单细胞转录组的人/小鼠**疾病签名图谱**，提供疾病-样本的签名数据，用于疾病标注。
 
 | 数据字典序号 | 字段 | 详细例子 | 说明 |
 | :--- | :--- | :--- | :--- |
-| 3 | sample（TCGA 样本） | `TCGA-OR-A5J1-01` | 样本编号（TCGA barcode） |
-| 13 | disease name | `BRCA` / `LUAD` / `ACC` / `COVID-19` | 疾病/类别标签 |
-| 14 | Time | `1355.0`（天） | 生存时间，须标单位 |
-| 15 | State | `0`（存活）/ `1`（死亡） | 生存状态 |
+| 3 | sample | `GSM6998321` | 样本编号 |
+| 13 | disease name | `COVID-19` / `Asthma` | 疾病签名标签 |
 
+### 6. GDSC —— 药物敏感性（含表达数据）
 
-![TCGA / DiSignAtlas 标签样例](docs/assets/tcga_disignatlas_sample.png)
+**GDSC**（Genomics of Drug Sensitivity in Cancer，https://www.cancerrxgene.org/ ）：癌细胞系 × 药物的药敏库。GDSC **既有药物敏感性数据，也有细胞系的表达数据**（后者在总表中与通用表达合并，此处单独说明）。
 
-### 5. GDSC —— 药物敏感性
-
-**GDSC**（Genomics of Drug Sensitivity in Cancer，https://www.cancerrxgene.org/ ）：癌细胞系 × 药物的药敏库。
-
-| 数据字典序号 | 字段 | 详细例子 | 说明 |
-| :--- | :--- | :--- | :--- |
-| 16 | Cell Line Name | `OVCAR-3` / `A549` | 细胞系展示名 |
-| 17 | Compound Name | `5-Fluorouracil` / `AGI-5198` | 药物名 |
-| 18 | smiles | `C1=C(C(=O)NC(=O)N1)F` | 药物 SMILES |
-| 19 | IC50 | `6.4066`（µM） | 半数抑制浓度 |
-
+| 数据类型 | 数据字典序号 | 字段 | 详细例子 | 说明 |
+| :--- | :--- | :--- | :--- | :--- |
+| 细胞系 | 16 | Cell Line Name | `OVCAR-3` / `A549` | 细胞系展示名（对应表达谱） |
+| 药物 | 17 | Compound Name | `5-Fluorouracil` / `AGI-5198` | 药物名 |
+| 药物 | 18 | smiles | `C1=C(C(=O)NC(=O)N1)F` | 药物 SMILES |
+| 药敏标签 | 19 | IC50 | `6.4066`（µM） | 半数抑制浓度 |
+| **细胞系表达** | 4/5 | count / tpm | （GDSC 细胞系表达谱，总表 4/5 合并） | GDSC 也提供细胞系 mRNA 表达（RNA-seq） |
 
 ![GDSC 药敏样例](docs/assets/gdsc_sample.png)
 
-### 6. LINCS —— 药物扰动
+### 7. LINCS —— 药物扰动（含表达数据）
 
-**LINCS**（Library of Integrated Network-based Cellular Signatures，https://lincsproject.org/ ）：细胞扰动签名库（L1000）。
+**LINCS**（Library of Integrated Network-based Cellular Signatures，https://lincsproject.org/ ）：细胞扰动签名库（L1000），记录**药物扰动前后的基因表达**。LINCS 的核心就是表达数据（扰动签名），在总表中与通用表达合并，此处单独说明。
 
-| 数据字典序号 | 字段 | 详细例子 | 说明 |
-| :--- | :--- | :--- | :--- |
-| 20 | dose | `10.0`（µM） | 药物剂量 |
-| 21 | pert_time | `24`（h） | 扰动时间 |
-| 22 | pert_type | `trt_cp` / `ctl_vehicle` | 扰动类型（化合物/对照） |
-
+| 数据类型 | 数据字典序号 | 字段 | 详细例子 | 说明 |
+| :--- | :--- | :--- | :--- | :--- |
+| 样本 | 3 | sample_id | `CPC016_SKB_24H_X1_B7` | 扰动/对照样本 |
+| **扰动表达** | 4/5 | count / tpm | `13.42` / `15.00`（log1p TPM） | 药物扰动后的基因表达（L1000 签名） |
+| 药物 | 20 | dose | `10.0`（µM） | 药物剂量 |
+| 药物 | 21 | pert_time | `24`（h） | 扰动时间 |
+| 药物 | 22 | pert_type | `trt_cp` / `ctl_vehicle` | 扰动类型（化合物/对照） |
 
 ![LINCS 药物扰动样例](docs/assets/lincs_sample.png)
 
-### 7. DepMap —— 基因必需性
+### 8. DepMap —— 基因必需性
 
 **DepMap**（Cancer Dependency Map，https://depmap.org/ ）：Broad 的癌细胞系必需性图谱。
 
