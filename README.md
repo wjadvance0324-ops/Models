@@ -2,29 +2,39 @@
 
 # GluTransFormer Downstream Study
 
-**基于 Bulk 转录组预训练模型的 6 类下游任务：统一数据字典 + 任务示例 + 真实结果**
+**基于转录组深度学习的 6 类下游任务：统一数据字典 + 任务示例 + 真实结果**
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Python](https://img.shields.io/badge/Python-3.10%2B-blue.svg)]()
 [![PyTorch](https://img.shields.io/badge/PyTorch-2.x-orange.svg)]()
-[![Data](https://img.shields.io/badge/Data-ARCHS4%2FEnsembl%2FGTEx%2FGDSC%2FLINCS%2FDepMap-important.svg)]()
 [![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)]()
 
 </div>
 
 ---
 
-## About
+## GluTransFormer 是什么
 
-本项目围绕 **GluTransFormer（BulkFormer2）** 这一 bulk 转录组预训练模型，整理了一份**统一的输入数据字典（最小单元表）**，并示范它能支撑的 6 类下游任务：**疾病标注 / 生存预后 / 药敏 / 药物扰动 / 插补 / 基因必需性**。
+**GluTransFormer** 是一个基于**转录组表达谱**的深度学习模型。它先在大规模公开 RNA-seq 数据上预训练，学会"理解基因表达的模式"；之后只需接上不同的任务头，就能解决多种下游生物学问题。
 
-一句话：**用一张最小单元表统一描述所有任务的数据输入，再分别跑 6 类下游。**
+**基于它，我们可以：**
+
+| 能干什么 | 一句话说明 |
+| :--- | :--- |
+| 🏷️ 疾病标注 | 给定一个样本的表达谱，判断它属于哪类疾病/癌症（如 BRCA、LUAD） |
+| ⏳ 生存预后 | 给定表达谱 + 临床信息，预测患者的生存状态（存活/死亡） |
+| 💊 药物敏感性预测 | 给定细胞系 + 药物，预测其药效（IC50 值） |
+| 🔬 药物扰动表达预测 | 给定对照表达 + 药物，预测药物扰动后的基因表达变化 |
+| 🧩 表达插补 | 遮住一部分基因或补全缺失值，还原完整表达谱 |
+| 🎯 基因必需性预测 | 预测每个基因对细胞存活的重要性（CRISPR 必需性评分） |
+
+> 所有任务共享**同一套最小的输入数据单元**——这就是下面的"统一数据字典"。
 
 ---
 
-## 一、统一数据字典（最小单元表）
+## 统一数据字典（最小单元表）
 
-> 所有下游任务的输入最终都能拆到下面这些最小单元，这是整个项目的数据契约。
+> 所有下游任务的输入，最终都能拆到下面的最小单元。这是整个项目的数据契约。
 
 | 序号 | 元素 | 解释 | 示例 | 类型 |
 | :--- | :--- | :--- | :--- | :--- |
@@ -52,36 +62,101 @@
 | 22 | pert_type | 扰动类型 | trt_cp（化合物）/ ctl_vehicle（对照） | 字符型 |
 | 23 | 必需性标签 | CRISPR 必需性评分 | -1.677419355 | 数值型 |
 
-### 字段来源速查
+---
 
-| 元素集 | 来源 | 说明 |
-| :--- | :--- | :--- |
-| ensg_id / gene_length / ensp_id / Sequence / protein_length | Ensembl（BioMart 107） | 基因/蛋白注释 |
-| count / tpm / sample / ProjectID / instrument / molecule | ARCHS4 / GTEx / 用户 | 表达量 + 元数据 |
-| gene1-gene2-correlation | GTEx v10 | 基因共表达图边权重 |
-| disease name / Time / State | TCGA / DiSignAtlas | 表型/临床标注 |
-| Cell Line Name / Compound Name / smiles / IC50 | GDSC | 药敏数据 |
-| dose / pert_time / pert_type | LINCS | 药物扰动 |
-| 必需性标签 | DepMap | CRISPR 必需性 |
+## 数据来源逐个介绍（含字段详解）
+
+> 下面按"来源数据库"介绍：每个库是干什么的、官方网址、本项目用到了它的哪些字段，以及每个字段的详细例子。
+
+### 1. Ensembl —— 基因/蛋白注释
+
+**Ensembl** 是由 EMBL-EBI 维护的**基因组注释与浏览器数据库**，是基因 ID、基因长度、蛋白序列等注释的权威来源。
+
+- **官网**：https://www.ensembl.org/
+- **本项目用到的数据版本**：Ensembl Release 107（BioMart：https://jul2022.archive.ensembl.org/biomart/martview）
+- **用到的字段（均为 gene_info 文件的一列）**：
+
+| 数据字典序号 | 字段 | 详细例子 | 说明 |
+| :--- | :--- | :--- | :--- |
+| 2 | ensg_id | `ENSG00000004059`（基因 ARF5） | 基因 ID，去版本号，全数据对齐的主键 |
+| 6 | gene_length | `1825`（bp） | 基因长度，count→TPM 归一必需 |
+| 7 | ensp_id | `ENSP00000000233` | 蛋白 ID |
+| 8 | Sequence | `MGLTVSALFSRIFGKKQMRILMVGLDAAGKTTILYKLKLGEIVTTIPTIGFNVETVEYKN...` | 蛋白氨基酸序列（180 个 aa），供蛋白语言模型生成嵌入 |
+| 9 | protein_length | `180` | 蛋白长度（氨基酸个数） |
+
+### 2. ARCHS4 / GTEx —— 表达量与共表达
+
+**ARCHS4**（Atlas of RNAseq gene expression，https://archs4.org/）：统一整合 GEO/SRA 海量公开 RNA-seq，定量成**基因 × 样本的 count**，是表达量的来源。
+**GTEx**（Genotype-Tissue Expression，https://gtexportal.org/）：人类多组织正常组织表达图谱，用于**计算基因共表达相关性**、构建基因图。
+
+| 数据字典序号 | 字段 | 详细例子 | 说明 |
+| :--- | :--- | :--- | :--- |
+| 1 | ProjectID | `GEO` / `TCGA` / `DiSignAtlas` | 数据来源编号 |
+| 3 | sample | `TCGA-OR-A5J1-01` / `GSM6998321` | 样本编号 |
+| 4 | count | `12` / `3` / `0` | 原始 read 计数 |
+| 5 | tpm | `4144.2`（TPM） | 每百万转录本数 |
+| 10 | samples_instrument_model | `Illumina HiSeq 2500` | 测序仪器型号 |
+| 11 | samples_molecule_ch1 | `polyA RNA` / `total RNA` | 文库分子类型 |
+| 12 | gene1-gene2-correlation | `ENSG00000000003-ENSG00000102362-0.7599` | 两基因共表达相关系数 |
+
+### 3. TCGA / DiSignAtlas —— 疾病与临床标注
+
+**TCGA**（The Cancer Genome Atlas，https://www.cancer.gov/ccg/research/genome-sequencing/tcga）：癌症基因组图谱，提供癌症类型与临床生存数据。
+**DiSignAtlas**（http://www.inbirg.com/disignatlas/）：疾病签名图谱。
+
+| 数据字典序号 | 字段 | 详细例子 | 说明 |
+| :--- | :--- | :--- | :--- |
+| 13 | disease name | `BRCA` / `LUAD` / `ACC` / `COVID-19` | 疾病/类别标签 |
+| 14 | Time | `1355.0`（天） | 生存时间，须标单位 |
+| 15 | State | `0`（存活）/ `1`（死亡） | 生存状态 |
+
+### 4. GDSC —— 药物敏感性
+
+**GDSC**（Genomics of Drug Sensitivity in Cancer，https://www.cancerrxgene.org/）：癌细胞系 × 药物的药敏库。
+
+| 数据字典序号 | 字段 | 详细例子 | 说明 |
+| :--- | :--- | :--- | :--- |
+| 16 | Cell Line Name | `OVCAR-3` / `A549` | 细胞系展示名 |
+| 17 | Compound Name | `5-Fluorouracil` / `AGI-5198` | 药物名 |
+| 18 | smiles | `C1=C(C(=O)NC(=O)N1)F` | 药物 SMILES |
+| 19 | IC50 | `6.4066`（µM） | 半数抑制浓度 |
+
+### 5. LINCS —— 药物扰动
+
+**LINCS**（Library of Integrated Network-based Cellular Signatures，https://lincsproject.org/）：细胞扰动签名库（L1000）。
+
+| 数据字典序号 | 字段 | 详细例子 | 说明 |
+| :--- | :--- | :--- | :--- |
+| 20 | dose | `10.0`（µM） | 药物剂量 |
+| 21 | pert_time | `24`（h） | 扰动时间 |
+| 22 | pert_type | `trt_cp` / `ctl_vehicle` | 扰动类型（化合物/对照） |
+
+### 6. DepMap —— 基因必需性
+
+**DepMap**（Cancer Dependency Map，https://depmap.org/）：Broad 的癌细胞系必需性图谱。
+
+| 数据字典序号 | 字段 | 详细例子 | 说明 |
+| :--- | :--- | :--- | :--- |
+| 23 | 必需性标签 | `-1.677419355` | CRISPR 必需性评分 |
 
 ---
 
-## 二、下游任务一览（数据字典如何映射到任务）
+## 下游任务一览
 
 | 任务 | 用到的最小单元 | 输出指标 |
 | :--- | :--- | :--- |
-| disease-anno 疾病标注 | 2,3,13（+4,5 表达） | 加权 F1 / ROC / UMAP |
-| survival 生存预后 | 2,3,13,14,15 | AUROC / AUPRC |
+| disease-anno 疾病标注 | 1,2,3,4/5,13 | 加权 F1 / ROC / UMAP |
+| survival 生存预后 | 1,2,3,4/5,13,14,15 | AUROC / AUPRC |
 | GDSC 药敏 | 2,3,16,17,18,19 | PCC / SCC |
-| LINCS 药物扰动 | 2,3,4,5,17,18,20,21,22 | PCC / SCC + 散点 |
-| impute 插补 | 2,3,4,5,10,11 | PCC / MLM Loss / 补全矩阵 |
+| LINCS 药物扰动 | 2,3,4/5,17,18,20,21,22 | PCC / SCC + 散点 |
+| impute 插补 | 2,3,4/5,10,11 | PCC / MLM Loss / 补全矩阵 |
 | DepMap 必需性 | 2,3,23 | PCC / SCC |
 
 ---
 
-## 三、数据形态处理（标准）
+## 数据形态处理（标准）
 
-```
+```text
 count / TPM → ENSG107 canonical → log1p(TPM)
 ```
 
@@ -91,7 +166,7 @@ count / TPM → ENSG107 canonical → log1p(TPM)
 
 ---
 
-## 四、真实结果示例
+## 真实结果示例
 
 **1. LINCS 药物扰动（split 全量 15707 扰动样本）**
 
@@ -99,7 +174,7 @@ count / TPM → ENSG107 canonical → log1p(TPM)
 pcc 0.8095  |  scc 0.8018
 ```
 
-**2. impute 掩码评估（不同掩码比例 → 还原能力）**
+**2. impute 掩码评估**
 
 | mask 比例 | MLM Loss(MSE) | Pearson r |
 | :--- | :--- | :--- |
@@ -113,20 +188,9 @@ pcc 0.8095  |  scc 0.8018
 ## 快速开始
 
 ```bash
-# 环境
 conda env create -f environment.yml
 conda activate gtf-study
-
-# 数据准备（按数据字典）
-python examples/prepare.py --gene-info bulkformer_gene_info_ensembl107.csv
-
-# 下游任务（6 选 1）
-python scripts/run_lincs.py         --eval-mode split --api-key KEY ...
-python scripts/run_disease_anno.py  --data-source tcga ...
-python scripts/run_survival.py      --data-source tcga ...
-python scripts/run_gdsc.py          --pooling-method mean ...
-python scripts/run_impute.py        --mode mask --input-type tpm ...
-python scripts/run_depmap.py        --cell-lines ACH-000820 ...
+# 各任务脚本见 scripts/README.md
 ```
 
 ---
@@ -135,31 +199,22 @@ python scripts/run_depmap.py        --cell-lines ACH-000820 ...
 
 ```text
 .
-├── README.md              # 本文档（Study 主页）
+├── README.md              # 本文档
 ├── LICENSE                # MIT
-├── environment.yml        # 运行环境
-├── docs/
-│   └── data-dictionary.md # 数据字典（完整版）
-├── examples/
-└── scripts/
+├── environment.yml
+├── docs/data-dictionary.md
+├── examples/gene_info_sample.csv
+└── scripts/README.md
 ```
 
 ---
 
 ## 引用
 
-- ARCHS4: Lachmann A. et al. *Nature Communications* 2018
-- Ensembl: Cunningham F. et al. *NAR* 2022
-- GTEx: The GTEx Consortium. *Science* 2020
-- GDSC: Yang W. et al. *NAR* 2013
-- LINCS L1000; DepMap (Broad); ESM: Lin Z. et al. *Science* 2023
+- ARCHS4, Ensembl, GTEx, TCGA, GDSC, LINCS, DepMap
 
 ---
 
 ## License
 
 [MIT](LICENSE)
-
----
-
-<div align="center">Made with ❤️ · 2026-12-28</div>
