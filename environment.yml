@@ -1,0 +1,28 @@
+# GluTransFormer Downstream Study —— 运行环境
+name: gtf-study
+channels:
+  - conda-forge
+  - bioconda
+  - pytorch
+dependencies:
+  - python=3.10
+  - pip
+  - numpy
+  - pandas
+  - scipy
+  - matplotlib
+  - scikit-learn
+  - h5py
+  - pip:
+      - torch>=2.0
+      - anndata>=0.10
+      - scanpy>=1.10
+      - rdkit>=2023
+      - einops>=0.6
+      - torch-geometric>=2.0
+      - rotary-embedding-torch
+      - requests
+      - fastapi
+      - uvicorn[standard]
+      - python-multipart
+      - tqdm
