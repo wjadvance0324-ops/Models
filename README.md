@@ -84,6 +84,9 @@
 | 8 | Sequence | `MGLTVSALFSRIFGKKQMRILMVGLDAAGKTTILYKLKLGEIVTTIPTIGFNVETVEYKN...` | 蛋白氨基酸序列（180 个 aa），供蛋白语言模型生成嵌入 |
 | 9 | protein_length | `180` | 蛋白长度（氨基酸个数） |
 
+
+![Ensembl gene_info 样例](docs/assets/ensembl_sample.png)
+
 ### 2. ARCHS4 —— 表达量
 
 **ARCHS4**（Atlas of RNAseq gene expression，https://archs4.org/ ）：统一整合 GEO/SRA 海量公开 RNA-seq，定量成**基因 × 样本的 count**，是表达量的来源。
@@ -97,6 +100,9 @@
 | 10 | samples_instrument_model | `Illumina HiSeq 2500` | 测序仪器型号 |
 | 11 | samples_molecule_ch1 | `polyA RNA` / `total RNA` | 文库分子类型 |
 
+
+![ARCHS4 表达矩阵样例](docs/assets/archs4_sample.png)
+
 ### 3. GTEx —— 基因共表达图
 
 **GTEx**（Genotype-Tissue Expression，https://gtexportal.org/ ）：人类多组织正常组织表达图谱，用于**计算基因共表达相关性**、构建基因图。
@@ -106,6 +112,9 @@
 | 12 | gene1-gene2-correlation | `ENSG00000000003-ENSG00000102362-0.7599` | 两基因共表达相关系数 |
 
 > 说明：GTEx v10 表达值两两基因算相关性，每基因取 Top 20000 邻居，构成基因图的边权重。
+
+
+![GTEx 共表达图样例](docs/assets/gtex_sample.png)
 
 ### 4. TCGA / DiSignAtlas —— 疾病与临床标注
 
@@ -119,6 +128,9 @@
 | 14 | Time | `1355.0`（天） | 生存时间，须标单位 |
 | 15 | State | `0`（存活）/ `1`（死亡） | 生存状态 |
 
+
+![TCGA / DiSignAtlas 标签样例](docs/assets/tcga_disignatlas_sample.png)
+
 ### 5. GDSC —— 药物敏感性
 
 **GDSC**（Genomics of Drug Sensitivity in Cancer，https://www.cancerrxgene.org/ ）：癌细胞系 × 药物的药敏库。
@@ -130,6 +142,9 @@
 | 18 | smiles | `C1=C(C(=O)NC(=O)N1)F` | 药物 SMILES |
 | 19 | IC50 | `6.4066`（µM） | 半数抑制浓度 |
 
+
+![GDSC 药敏样例](docs/assets/gdsc_sample.png)
+
 ### 6. LINCS —— 药物扰动
 
 **LINCS**（Library of Integrated Network-based Cellular Signatures，https://lincsproject.org/ ）：细胞扰动签名库（L1000）。
@@ -140,6 +155,9 @@
 | 21 | pert_time | `24`（h） | 扰动时间 |
 | 22 | pert_type | `trt_cp` / `ctl_vehicle` | 扰动类型（化合物/对照） |
 
+
+![LINCS 药物扰动样例](docs/assets/lincs_sample.png)
+
 ### 7. DepMap —— 基因必需性
 
 **DepMap**（Cancer Dependency Map，https://depmap.org/ ）：Broad 的癌细胞系必需性图谱。
@@ -147,6 +165,8 @@
 | 数据字典序号 | 字段 | 详细例子 | 说明 |
 | :--- | :--- | :--- | :--- |
 | 23 | 必需性标签 | `-1.677419355` | CRISPR 必需性评分 |
+![DepMap 必需性样例](docs/assets/depmap_sample.png)
+
 
 ---
 
