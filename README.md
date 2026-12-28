@@ -85,7 +85,15 @@
 | 9 | protein_length | `180` | 蛋白长度（氨基酸个数） |
 
 
-![Ensembl gene_info 样例](docs/assets/ensembl_sample.png)
+**数据长这样（gene_info 表，真实前 4 行）**：
+
+```text
+gene_symbol  ensg_id            gene_type     gene_length  ensp_id           protein_length
+ARF5         ENSG00000004059    protein_coding    1825     ENSP00000000233      180
+M6PR         ENSG00000003056    protein_coding    3585     ENSP00000000412      277
+ESRRA        ENSG00000173153    protein_coding    3101     ENSP00000000442      423
+FKBP4        ENSG00000004478    protein_coding    5163     ENSP00000001008      459
+```
 
 ### 2. ARCHS4 —— 表达量
 
@@ -101,7 +109,15 @@
 | 11 | samples_molecule_ch1 | `polyA RNA` / `total RNA` | 文库分子类型 |
 
 
-![ARCHS4 表达矩阵样例](docs/assets/archs4_sample.png)
+**数据长这样（count 表达矩阵，行=基因，列=样本）**：
+
+```text
+gene/样本             GSM6998321  GSM6998322  GSM6998323  GSM6998324
+ENSG00000004059           12           0           5           8
+ENSG00000003056            3           8           0           1
+ENSG00000173153            0           0           1           0
+ENSG00000004478           22           4           0           6
+```
 
 ### 3. GTEx —— 基因共表达图
 
@@ -114,7 +130,16 @@
 > 说明：GTEx v10 表达值两两基因算相关性，每基因取 Top 20000 邻居，构成基因图的边权重。
 
 
-![GTEx 共表达图样例](docs/assets/gtex_sample.png)
+**数据长这样（gTEX_v10_top20.txt，真实前 5 行）**：
+
+```text
+gene1            gene2            correlation
+ENSG00000000003  ENSG00000000003  1
+ENSG00000000003  ENSG00000102362  0.7599
+ENSG00000000003  ENSG00000197763  0.751
+ENSG00000000003  ENSG00000198561  0.724
+ENSG00000000003  ENSG00000130202  0.7205
+```
 
 ### 4. TCGA —— 癌症分类 + 生存数据 + 表达
 
@@ -136,7 +161,25 @@
 2. **R 语言下载**：如 `TCGAbiolinks`、`curatedTCGAData`、`TCGA-assembler` 等 R 包一键拉取；
 3. **别人整理好的**：公开的 TCGA 整理版（如 `UCSC Xena`、`cBioPortal`、前处理的表达矩阵/生存表）。
 
-![TCGA 标签样例](docs/assets/tcga_disignatlas_sample.png)
+**数据长这样（TCGA 疾病/生存/表达）**：
+
+```text
+# 疾病分类标签（disease.anno）
+sample_id         disease
+TCGA-OR-A5J1-01   ACC
+TCGA-OR-A5J2-01   ACC
+TCGA-XX-A001-01   BRCA
+
+# 临床生存（clinical.anno：Time/State）
+sample_id         Time     State
+TCGA-OR-A5J1-01   1355.0   1
+TCGA-OR-A5J2-01   1677.0   0
+
+# 表达（mRNA count/TPM，行=基因 列=样本）
+                TCGA-OR-A5J1-01  TCGA-OR-A5J2-01
+ENSG00000004059       12               5
+ENSG00000003056        3               8
+```
 
 ### 5. DiSignAtlas —— 疾病签名图谱
 
@@ -159,7 +202,15 @@
 | 药敏标签 | 19 | IC50 | `6.4066`（µM） | 半数抑制浓度 |
 | **细胞系表达** | 4/5 | count / tpm | （GDSC 细胞系表达谱，总表 4/5 合并） | GDSC 也提供细胞系 mRNA 表达（RNA-seq） |
 
-![GDSC 药敏样例](docs/assets/gdsc_sample.png)
+**数据长这样（drug_response_prediction_IC50，真实前 4 行）**：
+
+```text
+Cell Line Name  Drug Name          smiles                 IC50     AUC     Max Conc
+OVCAR-3         (5Z)-7-Oxozeaenol  C[C@H]1C/C=C\C(=O)...  1.5297   0.7785   10.0
+OVCAR-3         5-Fluorouracil     C1=C(C(=O)NC(=O)N1)F    6.4066   0.9847   32.0
+OVCAR-3         AGI-5198           CC1=CC=CC=C1C(C(=O)...  4.0160   0.9568   10.0
+A549            PLX-4720           CNC(=O)c1ccc(F)...      2.10     0.82     10.0
+```
 
 ### 7. LINCS —— 药物扰动（含表达数据）
 
@@ -173,7 +224,20 @@
 | 药物 | 21 | pert_time | `24`（h） | 扰动时间 |
 | 药物 | 22 | pert_type | `trt_cp` / `ctl_vehicle` | 扰动类型（化合物/对照） |
 
-![LINCS 药物扰动样例](docs/assets/lincs_sample.png)
+**数据长这样（扰动样本 obs + 表达，真实前 4 行）**：
+
+```text
+sample_id               SMILES(截断)                dose    pert_iname      cell_type  pert_type  split
+DOSBIO002_MCF7_24H_X    C[C@H](NC(=O)C[C@@H]...      10.08   BRD-K40506152   MCF7       trt_cp     train
+CPC016_SKB_24H_X1_B7    O=S(=O)(N1CCNCC1)c1c...      10.0    BRD-K72462751   SKB        trt_cp     test
+CPC010_VCAP_24H_X5_F    Cc1ccc(CSc2nnc(-c3cc...      10.0    KU-C103898N     VCAP       trt_cp     valid
+CPC004_PC3_24H_X4_B4    C[C@@H]1O[C@@H](O[C@...      10.0    ouabain         PC3        trt_cp     train
+
+# 扰动/对照表达（log1p TPM）
+                g1     g2     g3     g4
+sample1        0.00   0.00   13.42  0.00
+control1       0.00   0.00   15.00  0.00
+```
 
 ### 8. DepMap —— 基因必需性
 
