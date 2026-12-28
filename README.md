@@ -73,7 +73,7 @@
 **Ensembl** 是由 EMBL-EBI 维护的**基因组注释与浏览器数据库**，是基因 ID、基因长度、蛋白序列等注释的权威来源。
 
 - **官网**：https://www.ensembl.org/
-- **本项目用到的数据版本**：Ensembl Release 107（BioMart：https://jul2022.archive.ensembl.org/biomart/martview）
+- **本项目用到的数据版本**：Ensembl Release 107（BioMart：https://jul2022.archive.ensembl.org/biomart/martview ）
 - **用到的字段（均为 gene_info 文件的一列）**：
 
 | 数据字典序号 | 字段 | 详细例子 | 说明 |
@@ -86,8 +86,8 @@
 
 ### 2. ARCHS4 / GTEx —— 表达量与共表达
 
-**ARCHS4**（Atlas of RNAseq gene expression，https://archs4.org/）：统一整合 GEO/SRA 海量公开 RNA-seq，定量成**基因 × 样本的 count**，是表达量的来源。
-**GTEx**（Genotype-Tissue Expression，https://gtexportal.org/）：人类多组织正常组织表达图谱，用于**计算基因共表达相关性**、构建基因图。
+**ARCHS4**（Atlas of RNAseq gene expression，https://archs4.org/ ）：统一整合 GEO/SRA 海量公开 RNA-seq，定量成**基因 × 样本的 count**，是表达量的来源。
+**GTEx**（Genotype-Tissue Expression，https://gtexportal.org/ ）：人类多组织正常组织表达图谱，用于**计算基因共表达相关性**、构建基因图。
 
 | 数据字典序号 | 字段 | 详细例子 | 说明 |
 | :--- | :--- | :--- | :--- |
@@ -101,8 +101,8 @@
 
 ### 3. TCGA / DiSignAtlas —— 疾病与临床标注
 
-**TCGA**（The Cancer Genome Atlas，https://www.cancer.gov/ccg/research/genome-sequencing/tcga）：癌症基因组图谱，提供癌症类型与临床生存数据。
-**DiSignAtlas**（http://www.inbirg.com/disignatlas/）：疾病签名图谱。
+**TCGA**（The Cancer Genome Atlas，https://www.cancer.gov/ccg/research/genome-sequencing/tcga ）：癌症基因组图谱，提供癌症类型与临床生存数据。
+**DiSignAtlas**（http://www.inbirg.com/disignatlas/ ）：疾病签名图谱。
 
 | 数据字典序号 | 字段 | 详细例子 | 说明 |
 | :--- | :--- | :--- | :--- |
@@ -112,7 +112,7 @@
 
 ### 4. GDSC —— 药物敏感性
 
-**GDSC**（Genomics of Drug Sensitivity in Cancer，https://www.cancerrxgene.org/）：癌细胞系 × 药物的药敏库。
+**GDSC**（Genomics of Drug Sensitivity in Cancer，https://www.cancerrxgene.org/ ）：癌细胞系 × 药物的药敏库。
 
 | 数据字典序号 | 字段 | 详细例子 | 说明 |
 | :--- | :--- | :--- | :--- |
@@ -123,7 +123,7 @@
 
 ### 5. LINCS —— 药物扰动
 
-**LINCS**（Library of Integrated Network-based Cellular Signatures，https://lincsproject.org/）：细胞扰动签名库（L1000）。
+**LINCS**（Library of Integrated Network-based Cellular Signatures，https://lincsproject.org/ ）：细胞扰动签名库（L1000）。
 
 | 数据字典序号 | 字段 | 详细例子 | 说明 |
 | :--- | :--- | :--- | :--- |
@@ -133,7 +133,7 @@
 
 ### 6. DepMap —— 基因必需性
 
-**DepMap**（Cancer Dependency Map，https://depmap.org/）：Broad 的癌细胞系必需性图谱。
+**DepMap**（Cancer Dependency Map，https://depmap.org/ ）：Broad 的癌细胞系必需性图谱。
 
 | 数据字典序号 | 字段 | 详细例子 | 说明 |
 | :--- | :--- | :--- | :--- |
