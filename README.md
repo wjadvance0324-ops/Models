@@ -119,6 +119,18 @@ ENSG00000173153            0           0           1           0
 ENSG00000004478           22           4           0           6
 ```
 
+> 另外，ARCHS4 表达数据**自带样本元数据（meta）**，用于批次信息整理（对应数据字典 1/3/10/11）。
+
+**meta 信息长这样（样本元数据）**：
+
+```text
+sample         ProjectID   samples_instrument_model   samples_molecule_ch1
+GSM6998321     GEO1        Illumina HiSeq 2500        polyA RNA
+GSM6998322     GEO1        Illumina HiSeq 2500        polyA RNA
+GSM6998323     GEO2        Illumina NovaSeq 6000      total RNA
+GSM6998324     GEO2        Illumina NovaSeq 6000      total RNA
+```
+
 ### 3. GTEx —— 基因共表达图
 
 **GTEx**（Genotype-Tissue Expression，https://gtexportal.org/ ）：人类多组织正常组织表达图谱，用于**计算基因共表达相关性**、构建基因图。
@@ -127,7 +139,7 @@ ENSG00000004478           22           4           0           6
 | :--- | :--- | :--- | :--- |
 | 12 | gene1-gene2-correlation | `ENSG00000000003-ENSG00000102362-0.7599` | 两基因共表达相关系数 |
 
-> 说明：GTEx v10 表达值两两基因算相关性，每基因取 Top 20000 邻居，构成基因图的边权重。
+> 说明：GTEx v10 表达值两两基因算相关性，每基因取相关性 **Top 20** 邻居，构成基因图的边权重。
 
 
 **数据长这样（gTEX_v10_top20.txt，真实前 5 行）**：
@@ -157,7 +169,7 @@ ENSG00000000003  ENSG00000130202  0.7205
 
 **TCGA 数据的获取方式**（三种均可）：
 
-1. **官网下载**：GDC Data Portal（https://portal.gdc.cancer.gov/）直接下载表达量、临床等文件；
+1. **官网下载**：GDC Data Portal（https://portal.gdc.cancer.gov/ ）直接下载表达量、临床等文件；
 2. **R 语言下载**：如 `TCGAbiolinks`、`curatedTCGAData`、`TCGA-assembler` 等 R 包一键拉取；
 3. **别人整理好的**：公开的 TCGA 整理版（如 `UCSC Xena`、`cBioPortal`、前处理的表达矩阵/生存表）。
 
@@ -212,6 +224,17 @@ OVCAR-3         AGI-5198           CC1=CC=CC=C1C(C(=O)...  4.0160   0.9568   10.
 A549            PLX-4720           CNC(=O)c1ccc(F)...      2.10     0.82     10.0
 ```
 
+> GDSC 除了药敏标签，**也提供细胞系的表达数据**（对应数据字典 4/5，总表中与通用表达合并）。
+
+**细胞系表达矩阵长这样**：
+
+```text
+                OVCAR-3    A549      MCF7
+ENSG00000004059   8.1       3.2       6.0
+ENSG00000003056   2.0       7.5       0.5
+ENSG00000173153   4.4       9.0       1.2
+```
+
 ### 7. LINCS —— 药物扰动（含表达数据）
 
 **LINCS**（Library of Integrated Network-based Cellular Signatures，https://lincsproject.org/ ）：细胞扰动签名库（L1000），记录**药物扰动前后的基因表达**。LINCS 的核心就是表达数据（扰动签名），在总表中与通用表达合并，此处单独说明。
@@ -249,14 +272,7 @@ control1       0.00   0.00   15.00  0.00
 | :--- | :--- | :--- | :--- |
 | 23 | 必需性标签 | `-1.677419355` | CRISPR 必需性评分 |
 
-**输入（表达矩阵长这样，直接看）**：行 = 基因（ENSG），列 = 细胞系（ACH ID），值 = 表达量（log1p TPM 尺度）。
-
-```text
-                ACH-000820   ACH-000618   ACH-000001   ...
-ENSG00000004059     8.21        3.45         5.10
-ENSG00000003056     0.00        7.82         2.33
-ENSG00000173153     4.55        9.10         0.00
-```
+> 说明：DepMap 本身提供的是**基因必需性数据**（CRISPR 敲除筛选评分），不直接提供表达矩阵；细胞系的表达谱来自 **CCLE**（见 ARCHS4 / 表达数据）。
 
 **标签（基因必需性评分）**：
 
